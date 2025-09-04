@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "/vite.svg";
 import mountain from "./assets/mountain.jpg";
@@ -9,6 +9,28 @@ import Footer from "./components/Footer";
 function App() {
   const [count, setCount] = useState(0);
   const greeting = import.meta.env.VITE_GREETING;
+  const [myIp, setMyIP] = useState("");
+
+  useEffect(() => {
+    const fetchIpAddress = async () => {
+      const apiURL = import.meta.env.VITE_API_URL;
+      try {
+        const response = await fetch(`${apiURL}?format=json`);
+
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setMyIP(data.ip);
+      } catch (error) {
+        setMyIP("NOT AVAILABLE");
+        console.log(error.message);
+      }
+    };
+
+    fetchIpAddress();
+  }, []);
 
   return (
     <>
@@ -26,6 +48,7 @@ function App() {
       </div>
       <h1>Vite + React</h1>
       <h2>{greeting}</h2>
+      <h3>{myIp}</h3>
       <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
